@@ -25,6 +25,7 @@
     th,td{border-color:var(--line)}th{color:#7a858a}.avatar{color:#fff;background:#688b9c}.published{color:#547d92}.review{color:#d9785f}
     .mini-btn,.search{color:#34464e;border-color:var(--line);background:#f7f9f9}.security{color:#899297}
     @media(max-width:900px){.sidebar{background:#f0f3f3}}
+    .research-result{display:none;margin-top:14px;padding:18px;border:1px solid rgba(84,125,146,.18);border-radius:14px;background:#fff}.research-result.show{display:block}.result-meta{display:flex;justify-content:space-between;gap:12px;margin-bottom:13px;color:#748188;font-size:9px;text-transform:uppercase;letter-spacing:.08em}.result-text{margin:0;color:#33464f;font:12px/1.75 "Avenir Next",sans-serif;white-space:pre-wrap}.result-sources{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.result-sources a{max-width:220px;padding:6px 9px;overflow:hidden;border-radius:7px;color:#486f82;background:#edf3f5;font-size:9px;text-overflow:ellipsis;white-space:nowrap}.result-error{color:#a54e3e}.spinner{display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
   </style>
 </head>
 <body>
@@ -34,14 +35,39 @@
     <header class="topbar"><div><h1>AI Editör Masası</h1><p>Veri topla, doğrula ve insan onayıyla yayınla.</p></div><div class="status"><span class="dot"></span>SİSTEM ÇEVRİMİÇİ</div></header>
     <section class="stats"><div class="stat"><span>Aktif profil</span><strong>250</strong></div><div class="stat"><span>İnceleme bekleyen</span><strong class="acid">12</strong></div><div class="stat"><span>Bugün güncellenen</span><strong>38</strong></div><div class="stat"><span>Ortalama güven</span><strong>%98,4</strong></div></section>
     <div class="grid">
-      <section class="card"><div class="card-head"><h2>Yeni AI Görevi</h2><span class="badge">EDITOR-01</span></div><div class="command"><label>KOMUT ›</label><textarea id="command">Lara Deniz hakkında yasal olarak erişilebilir güncel verileri topla. Sosyal medya, arama trendi ve son 30 gün haber görünürlüğünü doğrula; taslak profil oluştur.</textarea><div class="actions"><div class="source-pills"><span class="pill">Açık web</span><span class="pill">Sosyal API</span><span class="pill">Haber API</span></div><button class="run" id="run">GÖREVİ ÇALIŞTIR →</button></div></div><div class="terminal" id="terminal"><div class="line"><b>✓</b> Kimlik eşleştirme tamamlandı — 7 kaynak bulundu</div><div class="line"><b>✓</b> Sosyal erişim verileri güncellendi</div><div class="line"><b>✓</b> Son 30 günlük 3.840 haber kaydı analiz edildi</div><div class="line"><b>✓</b> Tutarsız 2 veri noktası inceleme için işaretlendi</div><div class="line"><b>✓</b> Profil taslağı oluşturuldu — güven skoru %98,4</div><div class="progress"><i id="progress"></i></div></div></section>
+      <section class="card"><div class="card-head"><h2>Yeni AI Görevi</h2><span class="badge">CANLI WEB ARAŞTIRMASI</span></div><div class="command"><label>KOMUT ›</label><textarea id="command">Tarkan hakkında yasal olarak erişilebilir güncel verileri topla. Sosyal medya erişimi, arama ilgisi ve son 30 gün haber görünürlüğünü doğrula; kaynaklı profil taslağı oluştur.</textarea><div class="actions"><div class="source-pills"><span class="pill">Açık web</span><span class="pill">Kaynak doğrulama</span><span class="pill">Editör onayı</span></div><button class="run" id="run">ARAŞTIRMAYI BAŞLAT →</button></div></div><div class="terminal" id="terminal"><div class="line"><b>1</b> Komut güvenlik ve kapsam kontrolünden geçiriliyor</div><div class="line"><b>2</b> Açık web kaynakları aranıyor</div><div class="line"><b>3</b> Bulgular ve çelişkiler karşılaştırılıyor</div><div class="line"><b>4</b> Kaynaklı editör taslağı hazırlanıyor</div><div class="progress"><i id="progress"></i></div></div><div class="research-result" id="researchResult" aria-live="polite"><div class="result-meta"><span id="resultStatus">Taslak hazır</span><span id="resultTime"></span></div><pre class="result-text" id="resultText"></pre><div class="result-sources" id="resultSources"></div></div></section>
       <aside class="card"><div class="card-head"><h2>Kaynak Sağlığı</h2><span class="badge">6/6 AKTİF</span></div><div class="sources"><div class="source"><span class="source-icon">W</span><div><strong>Wikipedia</strong><small>3 dk önce kontrol</small></div><span class="ok">●</span></div><div class="source"><span class="source-icon">IG</span><div><strong>Sosyal Veri API</strong><small>1 dk önce kontrol</small></div><span class="ok">●</span></div><div class="source"><span class="source-icon">N</span><div><strong>Haber Dizini</strong><small>6 dk önce kontrol</small></div><span class="ok">●</span></div><div class="source"><span class="source-icon">T</span><div><strong>Arama Trendleri</strong><small>4 dk önce kontrol</small></div><span class="ok">●</span></div></div><div class="warning">⚠ AI hiçbir profili kendiliğinden yayınlamaz. Yeni ve kritik değişiklikler editör onayına gönderilir.</div></aside>
       <section class="card table-card"><div class="card-head"><h2>Profil Yayın Kuyruğu</h2><div class="toolbar"><input class="search" placeholder="Profil ara…"><span class="badge">12 BEKLİYOR</span></div></div><div class="table-wrap"><table><thead><tr><th>Profil</th><th>Son işlem</th><th>Güven skoru</th><th>Durum</th><th></th></tr></thead><tbody><tr><td><div class="person"><span class="avatar">LD</span>Lara Deniz</div></td><td>2 dk önce</td><td>%98,4</td><td class="draft">● Taslak</td><td><button class="mini-btn">İncele</button></td></tr><tr><td><div class="person"><span class="avatar">AV</span>Aras Vural</div></td><td>18 dk önce</td><td>%99,1</td><td class="published">● Yayında</td><td><button class="mini-btn">Görüntüle</button></td></tr><tr><td><div class="person"><span class="avatar">SK</span>Selin Koral</div></td><td>31 dk önce</td><td>%94,8</td><td class="review">● İnceleme</td><td><button class="mini-btn">İncele</button></td></tr><tr><td><div class="person"><span class="avatar">MA</span>Mert Ayaz</div></td><td>1 sa önce</td><td>%97,2</td><td class="published">● Yayında</td><td><button class="mini-btn">Görüntüle</button></td></tr></tbody></table></div></section>
     </div><p class="security">🔒 Demo paneli — gerçek sistemde bu sayfa kimlik doğrulama ve rol yetkilendirmesiyle korunmalıdır.</p>
   </main>
 </div>
 <script>
-  const run=document.querySelector('#run'), lines=[...document.querySelectorAll('.line')], progress=document.querySelector('#progress');
-  run.onclick=()=>{lines.forEach(x=>x.classList.remove('show'));progress.style.width='0';run.disabled=true;run.textContent='ÇALIŞIYOR…';requestAnimationFrame(()=>progress.style.width='100%');lines.forEach((line,i)=>setTimeout(()=>line.classList.add('show'),350+i*480));setTimeout(()=>{run.disabled=false;run.textContent='TASLAĞI İNCELE →'},3000)};
+  const run=document.querySelector('#run'), command=document.querySelector('#command'), lines=[...document.querySelectorAll('.line')], progress=document.querySelector('#progress');
+  const result=document.querySelector('#researchResult'), resultText=document.querySelector('#resultText'), resultSources=document.querySelector('#resultSources');
+
+  run.onclick=async()=>{
+    const value=command.value.trim();
+    if(value.length<3){command.focus();return}
+    lines.forEach(x=>x.classList.remove('show')); progress.style.width='0'; result.classList.remove('show');
+    resultText.classList.remove('result-error'); run.disabled=true; run.innerHTML='<span class="spinner"></span>WEB ARAŞTIRILIYOR';
+    requestAnimationFrame(()=>progress.style.width='82%');
+    lines.forEach((line,i)=>setTimeout(()=>line.classList.add('show'),250+i*650));
+    try{
+      const response=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:value})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Araştırma tamamlanamadı.');
+      progress.style.width='100%'; resultText.textContent=data.text; resultSources.innerHTML='';
+      (data.citations||[]).forEach(source=>{const a=document.createElement('a');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.title;a.title=source.url;resultSources.appendChild(a)});
+      if(!(data.citations||[]).length)resultSources.textContent='Kaynak bağlantısı döndürülmedi; yayınlamadan önce manuel kontrol edin.';
+      document.querySelector('#resultStatus').textContent=`${data.provider||'AI'} • ${(data.citations||[]).length} kaynak`;
+      document.querySelector('#resultTime').textContent=new Date(data.researchedAt).toLocaleString('tr-TR');
+      if(data.warning){const warning=document.createElement('span');warning.textContent=data.warning;resultSources.prepend(warning)}
+      run.textContent='YENİDEN ARAŞTIR →'; result.classList.add('show');
+    }catch(error){
+      progress.style.width='100%'; resultText.textContent=error.message; resultText.classList.add('result-error'); resultSources.innerHTML='';
+      document.querySelector('#resultStatus').textContent='Araştırma hatası'; document.querySelector('#resultTime').textContent='';
+      result.classList.add('show'); run.textContent='TEKRAR DENE →';
+    }finally{run.disabled=false}
+  };
 </script>
 </body></html>
