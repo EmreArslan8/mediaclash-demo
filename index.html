@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MediaClash — veriye dayalı ünlü ve içerik üreticisi karşılaştırma platformu.">
+  <title>MediaClash — Veriler Konuşur</title>
+  <style>
+    /* ================================================================
+       MediaClash UI — tek dosyalık ürün demosu
+       Mock veriler ve uygulama davranışı sayfanın en altındaki JS'tedir.
+       ================================================================ */
+    :root {
+      --ink: #0d1110;
+      --ink-2: #121715;
+      --panel: #171d1a;
+      --panel-2: #1c2420;
+      --line: rgba(235,243,237,.105);
+      --muted: #a7b0aa;
+      --paper: #f3f5f1;
+      --acid: #b7d99b;
+      --acid-soft: rgba(183,217,155,.12);
+      --ember: #e88169;
+      --ember-soft: rgba(232,129,105,.14);
+      --gold: #e8c987;
+      --radius: 24px;
+      --shadow: 0 24px 80px rgba(0,0,0,.38);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0; color: var(--paper); background: radial-gradient(circle at 78% 5%, #18231e 0, transparent 32%), var(--ink);
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      line-height: 1.5; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: .16;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    button, select, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+    ::selection { color: #0a0c0a; background: var(--acid); }
+    .container { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow { display: inline-flex; gap: 8px; align-items: center; color: var(--acid); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 34px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, .display { font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; letter-spacing: .015em; text-transform: uppercase; }
+    h2 { max-width: 700px; margin: 12px 0 0; font-size: clamp(42px, 6.2vw, 76px); line-height: .92; font-weight: 900; }
+    .section-copy { max-width: 430px; color: var(--muted); margin: 0; font-size: 15px; }
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .75s ease, transform .75s cubic-bezier(.2,.8,.2,1); }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Header */
+    .site-header { position: fixed; inset: 0 0 auto; z-index: 50; height: 78px; transition: background .3s, border-color .3s, backdrop-filter .3s; border-bottom: 1px solid transparent; }
+    .site-header.scrolled { background: rgba(13,17,16,.78); border-color: var(--line); backdrop-filter: blur(18px); }
+    .nav { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 850; letter-spacing: -.04em; }
+    .logo-mark { display: grid; place-items: center; width: 34px; height: 34px; color: var(--ink); background: var(--acid); border-radius: 11px 11px 11px 4px; box-shadow: 0 10px 28px rgba(183,217,155,.16); }
+    .logo-mark svg { width: 18px; }
+    .logo em { color: var(--acid); font-style: normal; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: #bcc2bd; font-size: 13px; font-weight: 700; }
+    .nav-links a { transition: color .2s; }
+    .nav-links a:hover { color: var(--paper); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .admin-demo-btn { min-height: 42px; padding-inline: 15px; border-color: rgba(232,201,135,.25); color: #f0dbad; background: rgba(232,201,135,.07); }
+    .admin-demo-btn:hover { border-color: rgba(232,201,135,.48); background: rgba(232,201,135,.12); box-shadow: 0 10px 30px rgba(232,201,135,.08); }
+    .admin-demo-mobile { display: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 21px; border: 1px solid transparent; border-radius: 14px; cursor: pointer; font-weight: 800; font-size: 13px; letter-spacing: .02em; transition: transform .2s, box-shadow .2s, background .2s, border-color .2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: #111711; background: var(--acid); box-shadow: 0 10px 30px rgba(183,217,155,.12); }
+    .btn-primary:hover { box-shadow: 0 12px 40px rgba(183,217,155,.22); }
+    .btn-ghost { border-color: var(--line); background: rgba(255,255,255,.035); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.07); }
+    .menu-toggle { display: none; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; }
+
+    /* Hero */
+    .hero { position: relative; min-height: 800px; height: 100svh; display: grid; align-items: center; overflow: hidden; padding-top: 90px; }
+    .hero::before { content: ""; position: absolute; width: 620px; height: 620px; left: 56%; top: 7%; border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgba(183,217,155,.12), transparent 65%); filter: blur(16px); animation: breathe 9s ease-in-out infinite; }
+    .hero-grid { position: absolute; inset: 0; opacity: .17; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 64px 64px; mask-image: linear-gradient(to bottom, black 10%, transparent 92%); transform: perspective(600px) rotateX(12deg) scale(1.1); }
+    @keyframes breathe { 50% { transform: scale(1.12) translate(-4%, 2%); opacity: .7; } }
+    .hero-content { position: relative; z-index: 2; width: min(720px, 94%); }
+    .live-chip { display: inline-flex; align-items: center; gap: 9px; padding: 9px 14px; margin-bottom: 28px; border: 1px solid rgba(183,217,155,.2); border-radius: 99px; color: #dbe6d7; background: rgba(183,217,155,.055); font-size: 11px; font-weight: 750; letter-spacing: .07em; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 0 0 rgba(183,217,155,.4); animation: pulse 2.4s infinite; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } }
+    h1 { margin: 0 0 24px; font-size: clamp(64px, 8.4vw, 116px); line-height: .82; font-weight: 900; }
+    h1 .outline { color: rgba(243,245,241,.88); -webkit-text-stroke: 0; }
+    h1 .accent { position: relative; display: inline-block; color: var(--acid); }
+    .hero-copy { max-width: 610px; color: #abb2ac; font-size: clamp(16px, 2vw, 20px); line-height: 1.65; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 34px; }
+    .hero-proof { position: absolute; z-index: 3; right: max(24px, calc((100vw - 1180px)/2)); bottom: 54px; display: flex; align-items: center; gap: 15px; color: #798079; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-90deg) translateX(100%); transform-origin: right bottom; }
+    .hero-proof::before { content: ""; width: 70px; height: 1px; background: #495049; }
+    .hero-clash { position: absolute; z-index: 4; right: max(44px, calc((100vw - 1180px)/2)); top: 50%; width: 350px; padding: 18px; border: 1px solid rgba(235,243,237,.13); border-radius: 28px; background: rgba(20,27,23,.82); box-shadow: 0 30px 90px rgba(0,0,0,.32); backdrop-filter: blur(18px); transform: translateY(-48%) rotate(2deg); }
+    .hero-clash::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: linear-gradient(145deg, rgba(183,217,155,.13), transparent 45%); }
+    .hero-clash-top { display: flex; align-items: center; justify-content: space-between; padding: 3px 3px 17px; }
+    .hero-clash-label { color: #cdd7cf; font-size: 10px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .hero-clash-live { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; }
+    .hero-match { display: grid; grid-template-columns: 1fr 50px 1fr; align-items: center; min-height: 150px; padding: 20px 10px; border: 1px solid var(--line); border-radius: 19px; background: rgba(255,255,255,.025); text-align: center; }
+    .hero-person { min-width: 0; }
+    .hero-avatar { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 10px; border: 1px solid rgba(255,255,255,.17); border-radius: 20px 20px 20px 6px; font: 23px Impact,sans-serif; }
+    .hero-avatar.lara { background: linear-gradient(135deg,#8a5d96,#38293d); }
+    .hero-avatar.selin { background: linear-gradient(135deg,#b96f61,#452823); }
+    .hero-person strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .hero-person small { color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .08em; }
+    .hero-mini-vs { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--ember); background: #111713; font: italic 17px Impact,sans-serif; box-shadow: 0 0 25px rgba(232,129,105,.13); }
+    .hero-bars { display: grid; gap: 10px; padding: 18px 4px 5px; }
+    .hero-bar-line { display: grid; grid-template-columns: 54px 1fr 24px; align-items: center; gap: 8px; color: var(--muted); font-size: 8px; text-transform: uppercase; }
+    .hero-bar { height: 5px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.08); }
+    .hero-bar i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--acid); animation: barGrow 1.2s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
+    .hero-bar-line:nth-child(2) i { background: var(--ember); animation-delay: .18s; }
+    .hero-bar-line:nth-child(3) i { animation-delay: .36s; }
+    .hero-bar-line b { color: var(--paper); text-align: right; font-size: 9px; }
+    @keyframes barGrow { from { transform: scaleX(0); } }
+
+    /* Stats */
+    .stats-band { position: relative; z-index: 4; border-block: 1px solid var(--line); background: rgba(18,23,21,.82); }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .stat-item { position: relative; min-height: 166px; padding: 36px 28px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--line); }
+    .stat-item:last-child { border: 0; }
+    .stat-num { color: var(--acid); font-family: Impact, sans-serif; font-size: clamp(39px, 4vw, 59px); line-height: 1; letter-spacing: .02em; }
+    .stat-label { margin-top: 9px; color: #8c948d; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+
+    /* Profiles */
+    .profiles-section { padding: 132px 0 150px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filter-btn { padding: 9px 14px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: transparent; cursor: pointer; font-size: 12px; font-weight: 750; }
+    .filter-btn.active, .filter-btn:hover { color: #0b0d0b; background: var(--acid); border-color: var(--acid); }
+    .profiles-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .profile-card { position: relative; min-width: 0; overflow: hidden; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(155deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); box-shadow: 0 0 0 rgba(0,0,0,0); transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s; }
+    .profile-card:hover { transform: translateY(-7px); border-color: rgba(201,255,61,.36); box-shadow: 0 26px 70px rgba(0,0,0,.28), 0 0 34px rgba(201,255,61,.05); }
+    .profile-card::after { content: ""; position: absolute; width: 130px; height: 130px; right: -70px; top: -70px; border-radius: 50%; background: var(--card-color); filter: blur(50px); opacity: .17; }
+    .card-top { display: flex; align-items: center; gap: 13px; margin-bottom: 23px; }
+    .avatar { flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid rgba(255,255,255,.2); border-radius: 18px 18px 18px 5px; color: white; background: var(--avatar-bg); font-family: Impact, sans-serif; font-size: 19px; box-shadow: inset 0 0 24px rgba(255,255,255,.08); }
+    .card-name { margin: 0 0 5px; font-size: 17px; line-height: 1.2; }
+    .badge { display: inline-flex; padding: 4px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; color: #aeb5af; background: rgba(255,255,255,.04); font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .metrics { display: grid; gap: 10px; margin: 0; }
+    .metric { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(255,255,255,.065); }
+    .metric dt { color: #737a74; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+    .metric dd { margin: 0; font-size: 13px; font-weight: 800; }
+    .score-bar { width: 50px; height: 4px; margin-left: auto; overflow: hidden; border-radius: 4px; background: rgba(255,255,255,.1); }
+    .score-bar i { display: block; height: 100%; width: var(--score); background: var(--acid); border-radius: inherit; }
+    .ai-update { display: flex; align-items: center; gap: 6px; margin: 16px 0; color: #697069; font-size: 9px; }
+    .ai-update svg { color: var(--acid); width: 12px; }
+    .add-clash { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.03); cursor: pointer; font-weight: 800; font-size: 11px; transition: color .2s, border-color .2s, background .2s; }
+    .add-clash:hover { color: #0b0d0b; border-color: var(--acid); background: var(--acid); }
+
+    /* Clash Arena */
+    .arena-section { position: relative; padding: 130px 0; border-block: 1px solid var(--line); background: #0b0d0c; overflow: hidden; }
+    .arena-section::before { content: "CLASH"; position: absolute; left: 50%; top: 30px; transform: translateX(-50%); color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.035); font: 320px/.8 Impact, sans-serif; pointer-events: none; }
+    .arena-head { text-align: center; position: relative; }
+    .arena-head h2 { margin-inline: auto; }
+    .arena-head .section-copy { margin: 20px auto 50px; }
+    .battle-stage { position: relative; padding: 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 34px; background: rgba(255,255,255,.025); box-shadow: var(--shadow); }
+    .battle-grid { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: stretch; }
+    .fighter { position: relative; min-height: 360px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; padding: 34px; border-radius: 22px; background: #111512; transition: transform .45s, box-shadow .45s; }
+    .fighter::before { content: ""; position: absolute; width: 260px; height: 260px; top: 15%; border-radius: 50%; background: var(--fighter-color, var(--acid)); filter: blur(100px); opacity: .1; }
+    .fighter.winner { transform: scale(1.025); z-index: 3; box-shadow: inset 0 0 0 1px var(--gold), 0 0 55px rgba(255,209,102,.13); }
+    .fighter.loser { opacity: .55; filter: saturate(.55); }
+    .fighter-avatar { position: relative; display: grid; place-items: center; width: 104px; height: 104px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,.22); border-radius: 34px 34px 34px 9px; background: var(--avatar-bg, linear-gradient(135deg,#455,#122)); font: 40px Impact, sans-serif; box-shadow: inset 0 0 40px rgba(255,255,255,.08); }
+    .fighter h3 { position: relative; margin: 0 0 8px; font-size: 25px; }
+    .fighter-meta { position: relative; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .fighter select { position: relative; width: min(260px, 100%); margin-top: 26px; padding: 13px 42px 13px 15px; border: 1px solid var(--line); border-radius: 11px; color: var(--paper); background: #090b0a; cursor: pointer; outline: none; }
+    .winner-ribbon { position: absolute; z-index: 5; top: 19px; right: -38px; width: 150px; padding: 8px 0; color: #181208; background: var(--gold); text-align: center; font-size: 10px; font-weight: 950; letter-spacing: .16em; transform: rotate(38deg) translateY(-80px); transition: transform .55s cubic-bezier(.2,1.5,.4,1); }
+    .fighter.winner .winner-ribbon { transform: rotate(38deg); }
+    .vs-core { position: relative; z-index: 5; display: grid; place-items: center; }
+    .vs-badge { display: grid; place-items: center; width: 86px; height: 86px; border: 1px solid rgba(255,92,53,.42); border-radius: 50%; color: var(--ember); background: #0b0d0c; font: italic 37px Impact, sans-serif; box-shadow: 0 0 45px rgba(255,92,53,.17); animation: vsbeat 2.2s ease-in-out infinite; }
+    @keyframes vsbeat { 50% { transform: scale(1.07) rotate(-3deg); box-shadow: 0 0 65px rgba(255,92,53,.25); } }
+    .battle-action { display: flex; justify-content: center; margin-top: 18px; }
+    .battle-btn { min-width: 270px; min-height: 58px; color: white; background: var(--ember); box-shadow: 0 14px 44px rgba(255,92,53,.2); letter-spacing: .1em; }
+    .battle-btn:hover { box-shadow: 0 16px 54px rgba(255,92,53,.32); }
+    .battle-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+    .results { display: none; margin-top: 18px; overflow: hidden; border: 1px solid var(--line); border-radius: 24px; background: #0e120f; }
+    .results.active { display: block; animation: showResults .5s ease both; }
+    @keyframes showResults { from { opacity: 0; transform: translateY(16px); } }
+    .result-row { display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; min-height: 62px; padding: 0 24px; border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(8px); }
+    .result-row.show { animation: metricIn .45s forwards; }
+    @keyframes metricIn { to { opacity: 1; transform: none; } }
+    .result-value { font-family: "Avenir Next", sans-serif; font-size: 16px; font-weight: 850; }
+    .result-value:last-child { text-align: right; }
+    .result-value.metric-winner { color: var(--gold); text-shadow: 0 0 20px rgba(255,209,102,.25); }
+    .result-label { color: #788078; text-align: center; font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .final-score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 26px 24px; text-align: center; }
+    .score { color: var(--paper); font: 52px Impact, sans-serif; }
+    .score-sep { padding: 0 24px; color: var(--ember); font: italic 22px Impact, sans-serif; }
+    .result-actions { display: none; justify-content: center; gap: 10px; margin-top: 18px; }
+    .result-actions.active { display: flex; }
+    .toast { position: fixed; z-index: 100; left: 50%; bottom: 28px; transform: translate(-50%, 30px); padding: 12px 18px; border: 1px solid rgba(201,255,61,.25); border-radius: 12px; color: #dbe9c1; background: rgba(14,18,15,.94); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: .3s; font-size: 12px; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* AI editor */
+    .ai-section { padding: 145px 0; }
+    .ai-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 70px; align-items: center; }
+    .ai-copy h2 { font-size: clamp(46px, 6vw, 78px); }
+    .ai-copy p { max-width: 430px; margin: 26px 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .ai-points { display: grid; gap: 12px; }
+    .ai-point { display: flex; gap: 12px; align-items: center; color: #c2c8c3; font-size: 13px; }
+    .ai-point i { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; color: var(--ink); background: var(--acid); font-style: normal; font-size: 11px; font-weight: 900; }
+    .admin-note { display: flex; align-items: flex-start; gap: 12px; max-width: 450px; margin-top: 25px; padding: 16px; border: 1px solid rgba(201,255,61,.18); border-radius: 14px; color: #abb4ac; background: rgba(201,255,61,.045); font-size: 12px; line-height: 1.6; }
+    .admin-note strong { display: block; margin-bottom: 2px; color: var(--paper); }
+    .admin-note-icon { flex: 0 0 auto; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; color: var(--ink); background: var(--acid); }
+    .play-guide { display: grid; gap: 1px; overflow: hidden; border: 1px solid rgba(201,255,61,.18); border-radius: 28px; background: var(--line); box-shadow: 0 34px 90px rgba(0,0,0,.38); transform: rotate(1deg); }
+    .guide-step { position: relative; display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 18px; min-height: 112px; padding: 20px 24px; background: #0d110e; transition: background .25s, transform .25s; }
+    .guide-step:hover { z-index: 2; background: #141a15; transform: translateX(-5px); }
+    .guide-number { color: var(--acid); font: 38px Impact, sans-serif; }
+    .guide-step h3 { margin: 0 0 5px; font-size: 16px; }
+    .guide-step p { margin: 0; color: var(--muted); font-size: 11px; }
+    .guide-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 13px; color: var(--acid); background: rgba(201,255,61,.05); font-size: 18px; }
+    .terminal { position: relative; overflow: hidden; border: 1px solid rgba(201,255,61,.18); border-radius: 28px; background: #0b0e0c; box-shadow: 0 34px 90px rgba(0,0,0,.4), 0 0 70px rgba(201,255,61,.045); transform: rotate(1deg); }
+    .terminal::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 50%, rgba(0,0,0,.11) 50%); background-size: 100% 4px; opacity: .35; }
+    .terminal-bar { display: flex; align-items: center; gap: 7px; height: 50px; padding: 0 18px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.025); }
+    .terminal-dot { width: 9px; height: 9px; border-radius: 50%; background: #404640; }
+    .terminal-dot:first-child { background: var(--ember); }
+    .terminal-dot:nth-child(2) { background: var(--gold); }
+    .terminal-dot:nth-child(3) { background: var(--acid); }
+    .terminal-title { margin-left: auto; color: #596059; font: 10px monospace; letter-spacing: .12em; }
+    .terminal-body { min-height: 390px; padding: 29px; font: 13px/1.7 "SFMono-Regular", Consolas, monospace; }
+    .command-label { color: var(--acid); }
+    .command-line { min-height: 72px; color: #d9ded9; }
+    .cursor { display: inline-block; width: 7px; height: 15px; vertical-align: -2px; background: var(--acid); animation: blink .7s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .log-list { display: grid; gap: 9px; margin-top: 18px; }
+    .log-line { opacity: 0; transform: translateX(-8px); color: #8a938b; transition: .35s; }
+    .log-line.show { opacity: 1; transform: none; }
+    .log-line span { color: var(--acid); }
+    .log-line:last-child.show { color: var(--paper); }
+    .terminal-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; padding: 6px 9px; border-radius: 6px; color: var(--acid); background: var(--acid-soft); opacity: 0; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; transition: .4s; }
+    .terminal-status.show { opacity: 1; }
+
+    /* About / footer */
+    .about { padding: 100px 0; border-top: 1px solid var(--line); }
+    .about-box { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.3fr .7fr; gap: 40px; align-items: end; padding: 58px; border-radius: 32px; background: var(--acid); color: #0a0c0a; }
+    .about-box::after { content: "⚡"; position: absolute; right: 5%; top: -40%; font-size: 260px; opacity: .08; transform: rotate(12deg); }
+    .about-box h2 { margin: 0; font-size: clamp(48px, 7vw, 88px); }
+    .about-box p { position: relative; z-index: 2; margin: 0; font-weight: 650; }
+    footer { padding: 36px 0; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: #707770; font-size: 11px; }
+    .footer-logo { color: var(--paper); }
+
+    /* Confetti */
+    .confetti { position: fixed; z-index: 90; top: -12px; width: 9px; height: 16px; pointer-events: none; animation: fall var(--duration) linear forwards; }
+    @keyframes fall { to { transform: translate3d(var(--drift), 105vh, 0) rotate(760deg); opacity: .1; } }
+
+    @media (max-width: 980px) {
+      .hero-clash { display: none; }
+      .hero-content { width: min(930px,94%); }
+      .profiles-grid { grid-template-columns: repeat(2, 1fr); }
+      .ai-layout { gap: 36px; }
+      .battle-grid { grid-template-columns: 1fr 90px 1fr; }
+      .fighter { padding: 25px 18px; }
+    }
+    @media (max-width: 760px) {
+      .container { width: min(100% - 28px, 620px); }
+      .site-header { height: 68px; background: rgba(8,10,9,.8); backdrop-filter: blur(16px); }
+      .nav-links { position: absolute; left: 14px; right: 14px; top: 68px; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: #101411; box-shadow: var(--shadow); }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 14px; }
+      .nav-actions { display: none; }
+      .admin-demo-mobile { display: flex !important; align-items: center; justify-content: space-between; margin-bottom: 6px; border: 1px solid rgba(232,201,135,.22); border-radius: 11px; color: #f0dbad !important; background: rgba(232,201,135,.07); }
+      .menu-toggle { display: grid; place-items: center; }
+      .hero { min-height: 720px; height: auto; padding: 145px 0 100px; }
+      h1 { font-size: clamp(61px, 19vw, 96px); }
+      .hero-actions { flex-direction: column; align-items: stretch; max-width: 360px; }
+      .hero-proof { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-item { min-height: 130px; padding: 25px 18px; border-bottom: 1px solid var(--line); }
+      .section-head { display: block; }
+      .section-copy { margin-top: 22px; }
+      .profiles-section, .arena-section, .ai-section { padding-block: 92px; }
+      .profiles-grid { grid-template-columns: 1fr; }
+      .profile-card { padding: 20px; }
+      .battle-stage { padding: 10px; }
+      .battle-grid { grid-template-columns: 1fr; gap: 0; }
+      .fighter { min-height: 310px; }
+      .vs-core { height: 74px; margin: -8px 0; }
+      .vs-badge { width: 66px; height: 66px; font-size: 29px; }
+      .result-row { grid-template-columns: 1fr .9fr 1fr; padding: 0 14px; }
+      .result-label { font-size: 8px; }
+      .ai-layout { grid-template-columns: 1fr; }
+      .terminal { transform: none; }
+      .terminal-body { min-height: 410px; padding: 22px 18px; font-size: 11px; }
+      .about-box { grid-template-columns: 1fr; padding: 37px 28px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <nav class="nav container" aria-label="Ana navigasyon">
+      <a class="logo" href="#top" aria-label="MediaClash ana sayfa">
+        <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2 5 14h6l-.5 8L19 10h-6l.5-8Z" fill="currentColor"/></svg></span>
+        Media<em>Clash</em>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a class="admin-demo-mobile" href="admin.html">✦ Admin Paneli Demo <span>↗</span></a>
+        <a href="#profiller">Profiller</a><a href="#arena">Clash Arena</a><a href="#nasil-oynanir">Nasıl Oynanır?</a><a href="#hakkinda">Hakkında</a>
+      </div>
+      <div class="nav-actions"><a class="btn btn-ghost admin-demo-btn" href="admin.html">✦ Admin Demo</a><a class="btn btn-primary" href="#arena">Clash Başlat <span>↗</span></a></div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-grid"></div>
+      <div class="container hero-content">
+        <div class="live-chip"><span class="live-dot"></span>Favorini seç, karşılaştırmayı başlat</div>
+        <h1>Kim<br><span class="outline">Önde?</span><br><span class="accent">Birlikte</span> Görelim.</h1>
+        <p class="hero-copy">Merak ettiğin iki ismi karşı karşıya getir. Takipçi, etkileşim, arama ilgisi ve gündem performansında kimin öne çıktığını kolayca keşfet.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#arena">Clash Arena'ya Git <span>↓</span></a>
+          <a class="btn btn-ghost" href="#profiller">Profilleri Keşfet</a>
+        </div>
+      </div>
+      <aside class="hero-clash" aria-label="Örnek profil karşılaştırması">
+        <div class="hero-clash-top"><span class="hero-clash-label">Haftanın Clash'i</span><span class="hero-clash-live"><span class="live-dot"></span>Popüler eşleşme</span></div>
+        <div class="hero-match"><div class="hero-person"><span class="hero-avatar lara">LD</span><strong>Lara Deniz</strong><small>Müzik</small></div><span class="hero-mini-vs">VS</span><div class="hero-person"><span class="hero-avatar selin">SK</span><strong>Selin Koral</strong><small>Dizi / Film</small></div></div>
+        <div class="hero-bars"><div class="hero-bar-line"><span>Takipçi</span><span class="hero-bar"><i style="--w:78%"></i></span><b>8,2M</b></div><div class="hero-bar-line"><span>Etkileşim</span><span class="hero-bar"><i style="--w:64%"></i></span><b>%6,4</b></div><div class="hero-bar-line"><span>Trend</span><span class="hero-bar"><i style="--w:94%"></i></span><b>94</b></div></div>
+      </aside>
+    </section>
+
+    <section class="stats-band" aria-label="Platform istatistikleri">
+      <div class="stats-grid container" id="statsGrid">
+        <div class="stat-item"><strong class="stat-num" data-target="250" data-suffix="+">0</strong><span class="stat-label">Aktif Profil</span></div>
+        <div class="stat-item"><strong class="stat-num" data-target="12400" data-format="tr">0</strong><span class="stat-label">Tamamlanan Clash</span></div>
+        <div class="stat-item"><strong class="stat-num" data-target="5">0</strong><span class="stat-label">Karşılaştırma Metriği</span></div>
+        <div class="stat-item"><strong class="stat-num" data-target="4">0</strong><span class="stat-label">Profil Kategorisi</span></div>
+      </div>
+    </section>
+
+    <section class="profiles-section" id="profiller">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">Rakibini seç</span><h2>Gündemin Profilleri</h2></div>
+          <p class="section-copy">Müzikten spora, ekrandan sosyal medyaya: favori isimlerini keşfet ve arenaya gönder.</p>
+        </div>
+        <div class="filter-row reveal" id="filters" aria-label="Profil kategorileri"></div>
+        <div class="profiles-grid" id="profilesGrid"></div>
+      </div>
+    </section>
+
+    <section class="arena-section" id="arena">
+      <div class="container">
+        <div class="arena-head reveal"><span class="eyebrow">Sıra sende</span><h2>Clash Arena</h2><p class="section-copy">İki farklı profil seç, çarpışmayı başlat ve her turda hangi ismin öne çıktığını anında gör.</p></div>
+        <div class="battle-stage reveal">
+          <div class="battle-grid">
+            <article class="fighter" id="fighterA"><div class="winner-ribbon">KAZANAN</div><div class="fighter-avatar" id="avatarA">—</div><h3 id="nameA">Profil Seç</h3><span class="fighter-meta" id="metaA">Sol köşe</span><select id="selectA" aria-label="Sol profili seç"></select></article>
+            <div class="vs-core"><div class="vs-badge">VS</div></div>
+            <article class="fighter" id="fighterB"><div class="winner-ribbon">KAZANAN</div><div class="fighter-avatar" id="avatarB">—</div><h3 id="nameB">Profil Seç</h3><span class="fighter-meta" id="metaB">Sağ köşe</span><select id="selectB" aria-label="Sağ profili seç"></select></article>
+          </div>
+          <div class="battle-action"><button class="btn battle-btn" id="battleBtn">⚡ ÇARPIŞMA BAŞLAT</button></div>
+        </div>
+        <div class="results" id="results" aria-live="polite"><div id="resultRows"></div><div class="final-score"><strong class="score" id="scoreA">0</strong><span class="score-sep">FINAL</span><strong class="score" id="scoreB">0</strong></div></div>
+        <div class="result-actions" id="resultActions"><button class="btn btn-ghost" id="replayBtn">Tekrar Oyna</button><button class="btn btn-primary" id="newBtn">Yeni Clash</button></div>
+      </div>
+    </section>
+
+    <section class="ai-section" id="nasil-oynanir">
+      <div class="container ai-layout">
+        <div class="ai-copy reveal"><span class="eyebrow">Üç adımda Clash</span><h2>Seçimini Yap. Gerisini Skorlar Anlatsın.</h2><p>Uzun tablolarla uğraşmadan iki profili karşı karşıya getir. Her metrik ayrı değerlendirilir, ağırlıklı toplam skor kazananı belirler.</p><div class="ai-points"><div class="ai-point"><i>01</i> İstediğin iki profili seç</div><div class="ai-point"><i>02</i> Çarpışmayı başlat</div><div class="ai-point"><i>03</i> Tur sonuçlarını ve kazananı gör</div></div><a class="btn btn-primary" href="#arena" style="margin-top:26px">İlk Clash'ini Başlat ↗</a></div>
+        <div class="play-guide reveal"><div class="guide-step"><span class="guide-number">01</span><div><h3>Favorilerini Arenaya Taşı</h3><p>Profil kartlarından veya arena menüsünden iki farklı isim seç.</p></div><span class="guide-icon">＋</span></div><div class="guide-step"><span class="guide-number">02</span><div><h3>Beş Metrikte Karşılaştır</h3><p>Takipçi, arama, haber, etkileşim ve trend skorlarını izle.</p></div><span class="guide-icon">⚡</span></div><div class="guide-step"><span class="guide-number">03</span><div><h3>Kazananı Paylaş</h3><p>Ağırlıklı final skorunu gör ve yeni bir eşleşme başlat.</p></div><span class="guide-icon">★</span></div></div>
+      </div>
+    </section>
+
+    <section class="about" id="hakkinda"><div class="container"><div class="about-box reveal"><h2>Şöhreti Hislerle Değil, Verilerle Ölç.</h2><p>MediaClash, medya görünürlüğünü anlaşılır ve eğlenceli bir karşılaşmaya dönüştüren yeni nesil profil platformudur.</p></div></div></section>
+  </main>
+
+  <footer><div class="container footer-inner"><a class="logo footer-logo" href="#top"><span class="logo-mark">⚡</span>Media<em>Clash</em></a><span>Demo sürümü — tüm veriler temsilidir.</span><span>© 2026 MediaClash</span></div></footer>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    /* API entegrasyonu için bu diziyi fetch() sonucuyla değiştirmek yeterlidir. */
+    const PROFILES = [
+      { id: 1, name: "Lara Deniz", category: "Müzik", initials: "LD", followers: 8200000, searches: 1240000, mentions: 3840, engagement: 5.8, trend: 94, color: "#d54cff", gradient: "linear-gradient(135deg,#9629c7,#331344)" },
+      { id: 2, name: "Aras Vural", category: "Spor", initials: "AV", followers: 12600000, searches: 980000, mentions: 2910, engagement: 4.2, trend: 88, color: "#32d48e", gradient: "linear-gradient(135deg,#148d61,#0e3528)" },
+      { id: 3, name: "Selin Koral", category: "Dizi/Film", initials: "SK", followers: 6900000, searches: 1580000, mentions: 4230, engagement: 6.4, trend: 97, color: "#ff6f61", gradient: "linear-gradient(135deg,#d74639,#4e1715)" },
+      { id: 4, name: "Mert Ayaz", category: "Influencer", initials: "MA", followers: 4700000, searches: 620000, mentions: 1780, engagement: 8.7, trend: 82, color: "#ffbf3f", gradient: "linear-gradient(135deg,#ca8614,#4b2d08)" },
+      { id: 5, name: "Duru Ekin", category: "Müzik", initials: "DE", followers: 9100000, searches: 1320000, mentions: 3570, engagement: 7.1, trend: 91, color: "#4fa9ff", gradient: "linear-gradient(135deg,#267aca,#102d50)" },
+      { id: 6, name: "Kuzey Tunç", category: "Dizi/Film", initials: "KT", followers: 7800000, searches: 1110000, mentions: 3120, engagement: 5.1, trend: 86, color: "#c9ff3d", gradient: "linear-gradient(135deg,#84a928,#29360c)" },
+      { id: 7, name: "Ece Yalın", category: "Influencer", initials: "EY", followers: 5600000, searches: 740000, mentions: 2260, engagement: 9.2, trend: 89, color: "#ff72c7", gradient: "linear-gradient(135deg,#c83e92,#491534)" },
+      { id: 8, name: "Bora Demir", category: "Spor", initials: "BD", followers: 10400000, searches: 870000, mentions: 2640, engagement: 4.9, trend: 84, color: "#7c7cff", gradient: "linear-gradient(135deg,#5252ca,#20204f)" }
+    ];
+
+    const WEIGHTS = { followers: .25, searches: .20, mentions: .20, engagement: .20, trend: .15 };
+    const METRIC_LABELS = { followers: "Instagram Takipçi", searches: "Aylık Arama", mentions: "Haber Görünürlüğü", engagement: "Etkileşim Oranı", trend: "Trend Skoru" };
+    const $ = (q, ctx = document) => ctx.querySelector(q);
+    const $$ = (q, ctx = document) => [...ctx.querySelectorAll(q)];
+    const fmt = new Intl.NumberFormat("tr-TR");
+    const compact = new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 });
+    let category = "Tümü", battleTimers = [];
+
+    function formatMetric(key, value) {
+      if (key === "engagement") return `%${String(value).replace(".", ",")}`;
+      if (key === "trend") return `${value}/100`;
+      return compact.format(value);
+    }
+
+    function renderFilters() {
+      const categories = ["Tümü", ...new Set(PROFILES.map(p => p.category))];
+      $("#filters").innerHTML = categories.map(c => `<button class="filter-btn ${c === category ? "active" : ""}" data-category="${c}">${c}</button>`).join("");
+      $$(".filter-btn").forEach(btn => btn.onclick = () => { category = btn.dataset.category; renderFilters(); renderProfiles(); });
+    }
+
+    function renderProfiles() {
+      const profiles = category === "Tümü" ? PROFILES : PROFILES.filter(p => p.category === category);
+      $("#profilesGrid").innerHTML = profiles.map((p, i) => `
+        <article class="profile-card reveal visible" style="--card-color:${p.color};transition-delay:${i * 35}ms">
+          <div class="card-top"><div class="avatar" style="--avatar-bg:${p.gradient}">${p.initials}</div><div><h3 class="card-name">${p.name}</h3><span class="badge">${p.category}</span></div></div>
+          <dl class="metrics">
+            <div class="metric"><dt>Instagram</dt><dd>${compact.format(p.followers)}</dd></div>
+            <div class="metric"><dt>Aylık arama</dt><dd>${compact.format(p.searches)}</dd></div>
+            <div class="metric"><dt>Haber / 30 gün</dt><dd>${fmt.format(p.mentions)}</dd></div>
+            <div class="metric"><dt>Etkileşim</dt><dd>%${String(p.engagement).replace(".", ",")}</dd></div>
+            <div class="metric"><dt>Trend</dt><div class="score-bar"><i style="--score:${p.trend}%"></i></div><dd>${p.trend}</dd></div>
+          </dl>
+          <div class="ai-update"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z" fill="currentColor"/></svg> İstatistikler 2 saat önce yenilendi</div>
+          <button class="add-clash" data-id="${p.id}">Clash'e Ekle +</button>
+        </article>`).join("");
+      $$(".add-clash").forEach(btn => btn.onclick = () => addToClash(Number(btn.dataset.id)));
+    }
+
+    function initSelects() {
+      const options = PROFILES.map(p => `<option value="${p.id}">${p.name} — ${p.category}</option>`).join("");
+      $("#selectA").innerHTML = options; $("#selectB").innerHTML = options;
+      $("#selectA").value = "1"; $("#selectB").value = "3";
+      $("#selectA").onchange = resetBattle; $("#selectB").onchange = resetBattle;
+      updateFighters();
+    }
+
+    function getSelected(side) { return PROFILES.find(p => p.id === Number($(side === "A" ? "#selectA" : "#selectB").value)); }
+    function updateFighters() {
+      ["A", "B"].forEach(side => { const p = getSelected(side); const f = $(`#fighter${side}`); $(`#avatar${side}`).textContent = p.initials; $(`#avatar${side}`).style.setProperty("--avatar-bg", p.gradient); $(`#name${side}`).textContent = p.name; $(`#meta${side}`).textContent = `${p.category} • Trend ${p.trend}`; f.style.setProperty("--fighter-color", p.color); });
+    }
+
+    function addToClash(id) {
+      const a = Number($("#selectA").value), b = Number($("#selectB").value);
+      if (a !== id && b !== id) $("#selectB").value = id;
+      else if (a === id) $("#selectA").value = id;
+      else $("#selectB").value = id;
+      resetBattle(); document.querySelector("#arena").scrollIntoView({ behavior: "smooth" });
+      toast(`${PROFILES.find(p => p.id === id).name} arenaya eklendi.`);
+    }
+
+    /* ±%2 günlük form: her iki tarafa da bir kez uygulanır. Sonuç bu tur içinde sabittir. */
+    function calculateBattle(a, b) {
+      const formA = .98 + Math.random() * .04, formB = .98 + Math.random() * .04;
+      let totalA = 0, totalB = 0;
+      const rows = Object.keys(WEIGHTS).map(key => {
+        const va = a[key] * formA, vb = b[key] * formB, sum = va + vb;
+        const shareA = sum ? va / sum : .5, shareB = 1 - shareA;
+        totalA += shareA * WEIGHTS[key]; totalB += shareB * WEIGHTS[key];
+        return { key, winner: Math.abs(va-vb) < .0001 ? "tie" : va > vb ? "A" : "B" };
+      });
+      const scoreA = Math.round((totalA / (totalA + totalB)) * 100);
+      return { rows, scoreA, scoreB: 100 - scoreA, winner: scoreA >= 50 ? "A" : "B" };
+    }
+
+    function startBattle() {
+      const a = getSelected("A"), b = getSelected("B");
+      if (a.id === b.id) return toast("Karşılaşma için iki farklı profil seçmelisin.");
+      resetBattle(false); const result = calculateBattle(a, b); const btn = $("#battleBtn");
+      btn.disabled = true; btn.textContent = "VERİLER ANALİZ EDİLİYOR…";
+      $("#results").classList.add("active");
+      $("#resultRows").innerHTML = result.rows.map(row => `<div class="result-row"><strong class="result-value ${row.winner === "A" ? "metric-winner" : ""}">${formatMetric(row.key, a[row.key])}</strong><span class="result-label">${METRIC_LABELS[row.key]} · %${Math.round(WEIGHTS[row.key]*100)}</span><strong class="result-value ${row.winner === "B" ? "metric-winner" : ""}">${formatMetric(row.key, b[row.key])}</strong></div>`).join("");
+      $$(".result-row").forEach((row, i) => battleTimers.push(setTimeout(() => row.classList.add("show"), 350 + i * 420)));
+      battleTimers.push(setTimeout(() => finale(result), 350 + result.rows.length * 420));
+    }
+
+    function finale(result) {
+      animateScore($("#scoreA"), result.scoreA); animateScore($("#scoreB"), result.scoreB);
+      $(`#fighter${result.winner}`).classList.add("winner"); $(`#fighter${result.winner === "A" ? "B" : "A"}`).classList.add("loser");
+      $("#resultActions").classList.add("active"); $("#battleBtn").disabled = false; $("#battleBtn").textContent = "⚡ ÇARPIŞMA TAMAMLANDI"; confetti();
+    }
+
+    function resetBattle(update = true) {
+      battleTimers.forEach(clearTimeout); battleTimers = [];
+      ["#fighterA", "#fighterB"].forEach(s => $(s).classList.remove("winner", "loser"));
+      $("#results").classList.remove("active"); $("#resultActions").classList.remove("active"); $("#resultRows").innerHTML = "";
+      $("#scoreA").textContent = "0"; $("#scoreB").textContent = "0"; $("#battleBtn").disabled = false; $("#battleBtn").textContent = "⚡ ÇARPIŞMA BAŞLAT";
+      if (update) updateFighters();
+    }
+
+    function animateScore(el, target) { let n = 0; const timer = setInterval(() => { n += Math.max(1, Math.ceil((target-n)/6)); if (n >= target) { n = target; clearInterval(timer); } el.textContent = n; }, 30); }
+    function confetti() { const colors = ["#c9ff3d", "#ff5c35", "#ffd166", "#f2f5ef"]; for (let i=0;i<72;i++) { const bit=document.createElement("i"); bit.className="confetti"; bit.style.left=`${Math.random()*100}vw`; bit.style.background=colors[i%colors.length]; bit.style.setProperty("--duration",`${2.2+Math.random()*2}s`); bit.style.setProperty("--drift",`${-120+Math.random()*240}px`); bit.style.animationDelay=`${Math.random()*.7}s`; document.body.appendChild(bit); setTimeout(()=>bit.remove(),5000); } }
+    function toast(message) { const t=$("#toast"); t.textContent=message; t.classList.add("show"); clearTimeout(t.timer); t.timer=setTimeout(()=>t.classList.remove("show"),2400); }
+
+    /* Görünürlük animasyonları ve sayaçlar */
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add("visible"); revealObserver.unobserve(e.target); } }), { threshold: .12 });
+    $$(".reveal").forEach(el => revealObserver.observe(el));
+    const countObserver = new IntersectionObserver(entries => entries.forEach(e => { if (!e.isIntersecting) return; $$(".stat-num", e.target).forEach(el => { const target=+el.dataset.target, start=performance.now(); const run=now=>{ const p=Math.min(1,(now-start)/1300), val=Math.floor(target*(1-Math.pow(1-p,3))); el.textContent=(el.dataset.format ? fmt.format(val) : val)+(el.dataset.suffix||""); if(p<1) requestAnimationFrame(run); }; requestAnimationFrame(run); }); countObserver.unobserve(e.target); }), { threshold: .35 });
+    countObserver.observe($("#statsGrid"));
+
+    $("#battleBtn").onclick = startBattle;
+    $("#replayBtn").onclick = startBattle;
+    $("#newBtn").onclick = () => { $("#selectA").value="2"; $("#selectB").value="7"; resetBattle(); };
+    window.addEventListener("scroll", () => $("#header").classList.toggle("scrolled", scrollY > 20), { passive:true });
+    $("#menuToggle").onclick = () => { const open=$("#navLinks").classList.toggle("open"); $("#menuToggle").setAttribute("aria-expanded",open); };
+    $$("#navLinks a").forEach(a => a.onclick = () => $("#navLinks").classList.remove("open"));
+
+    renderFilters(); renderProfiles(); initSelects();
+  </script>
+</body>
+</html>

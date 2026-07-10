@@ -1,0 +1,11 @@
+# Gizli anahtarlar ve yerel ortam dosyaları
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Bağımlılıklar / üretim çıktıları
+node_modules/
+dist/
+.DS_Store
+.vercel
